@@ -106,3 +106,6 @@ Model card and evaluation metrics live in `models_store/model_card.md` and `mode
    - `worker`: `celery -A config worker -l info`
    - `beat`: `celery -A config beat -l info`
 4. Set environment variables from `.env.example` (`DJANGO_SETTINGS_MODULE=config.settings.prod`, `SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`, `CLOUDINARY_URL`, `EMAIL_*`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `SITE_URL`, `OTP_SEND_ASYNC=True`, `AI_RUN_ASYNC=True`).
+=======
+# Mobiloop
+>>>>>>> 70afd2937dfedc47ee972d1df361683e5a5f60b5f81c71228dc760607b2ac988
