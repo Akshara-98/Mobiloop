@@ -1,0 +1,150 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MobiLoop — Assistive Device Lending &amp; Refurbishing Network{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/mobiloop.css' %}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <nav class="navbar navbar-expand-lg ml-navbar sticky-top" aria-label="Primary navigation">
+    <div class="container">
+      <a class="navbar-brand ml-brand d-flex align-items-center gap-2" href="{% url 'dashboard:landing' %}">
+        <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+        <span>MobiLoop</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mlNavbar"
+              aria-controls="mlNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mlNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'devices:list' %}">Browse Devices</a>
+          </li>
+          {% if user.is_authenticated %}
+            {% if user.role == 'DONOR' or user.role == 'BORROWER' or user.role == 'ADMIN' %}
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'devices:donate' %}">Donate a Device</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'devices:my_donations' %}">My Donations</a>
+              </li>
+            {% endif %}
+            {% if user.role == 'BORROWER' or user.role == 'DONOR' or user.role == 'ADMIN' %}
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'loans:my_loans' %}">My Loans</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'loans:waiting_list' %}">Waiting List</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'transfers:list' %}">Handovers</a>
+              </li>
+            {% endif %}
+            {% if user.role == 'TECHNICIAN' or user.role == 'ADMIN' %}
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'devices:inspection_queue' %}">Inspection Queue</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'ai_inspection:needs_attention' %}">Needs Attention</a>
+              </li>
+            {% endif %}
+            {% if user.role == 'ADMIN' %}
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Admin
+                </a>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="{% url 'dashboard:admin_dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>Overview Dashboard</a></li>
+                  <li><a class="dropdown-item" href="{% url 'dashboard:approvals' %}"><i class="bi bi-person-check me-2"></i>Approvals Queue</a></li>
+                  <li><a class="dropdown-item" href="{% url 'accounts:admin_create_technician' %}"><i class="bi bi-wrench-adjustable me-2"></i>Create Technician</a></li>
+                  <li><a class="dropdown-item" href="{% url 'ai_inspection:admin_stats' %}"><i class="bi bi-cpu me-2"></i>AI Statistics</a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="/admin/"><i class="bi bi-shield-lock me-2"></i>Django Admin</a></li>
+                </ul>
+              </li>
+            {% endif %}
+          {% endif %}
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          {% if user.is_authenticated %}
+            <a href="{% url 'notifications:list' %}" class="btn btn-sm btn-outline-primary position-relative" aria-label="Notifications">
+              <i class="bi bi-bell"></i>
+              {% if unread_notifications_count > 0 %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                  {{ unread_notifications_count }}
+                  <span class="visually-hidden">unread notifications</span>
+                </span>
+              {% endif %}
+            </a>
+            <div class="dropdown">
+              <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1"
+                      type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-circle"></i>
+                <span class="d-none d-md-inline">{{ user.full_name|default:user.email }}</span>
+                <span class="badge bg-light text-dark border ms-1">{{ user.get_role_display }}</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{% url 'dashboard:home' %}">My Dashboard</a></li>
+                {% if user.role == 'BORROWER' or user.role == 'DONOR' or user.role == 'ADMIN' %}
+                  <li><a class="dropdown-item" href="{% url 'accounts:borrower_profile' %}">Borrower Profile &amp; ID</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">
+                    <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                  </a>
+                </li>
+              </ul>
+            </div>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn btn-sm btn-outline-primary">Sign In</a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-sm btn-primary">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  {% if messages %}
+    <div class="container mt-3" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="main-content" class="flex-grow-1 py-4">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="ml-footer py-4 mt-auto">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div>
+        <strong style="color: var(--ml-primary);">MobiLoop</strong> — Community Assistive Device Lending &amp; Refurbishing Network.
+      </div>
+      <div class="small">
+        AI damage inspection is advisory only. Volunteer technicians make the final call.
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

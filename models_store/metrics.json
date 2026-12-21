@@ -1,0 +1,36 @@
+{
+  "model_version": "mobilenetv2-rust-v1",
+  "classes": [
+    "GOOD",
+    "DAMAGED"
+  ],
+  "decision_threshold": 0.4876,
+  "test_samples": 111,
+  "accuracy": 0.9369,
+  "roc_auc": 0.9788,
+  "pr_auc": 0.9755,
+  "per_class": {
+    "GOOD": {
+      "precision": 0.9492,
+      "recall": 0.9333,
+      "f1": 0.9412,
+      "support": 60
+    },
+    "DAMAGED": {
+      "precision": 0.9231,
+      "recall": 0.9412,
+      "f1": 0.932,
+      "support": 51
+    }
+  },
+  "confusion_matrix": [
+    [
+      56,
+      4
+    ],
+    [
+      3,
+      48
+    ]
+  ]
+}

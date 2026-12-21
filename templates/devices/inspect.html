@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Inspect {{ device.name }} — MobiLoop{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="mb-3">
+    <a href="{% url 'devices:inspection_queue' %}" class="small text-decoration-none">&larr; Back to Inspection Queue</a>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left: Refurbish checklist -->
+    <div class="col-12 col-lg-5">
+      <div class="ml-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h1 class="h4 mb-1">{{ device.name }}</h1>
+            <div class="small text-muted">{{ device.category.name }} · {{ device.get_condition_display }}</div>
+          </div>
+          <span class="status-pill status-{{ device.status|lower }}">{{ device.get_status_display }}</span>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <h2 class="h6 mb-2">Refurbish Checklist</h2>
+          <div class="form-check mb-2">{{ form.cleaned }} <label class="form-check-label" for="{{ form.cleaned.id_for_label }}">{{ form.cleaned.label }}</label></div>
+          <div class="form-check mb-2">{{ form.brakes_checked }} <label class="form-check-label" for="{{ form.brakes_checked.id_for_label }}">{{ form.brakes_checked.label }}</label></div>
+          <div class="form-check mb-2">{{ form.wheels_ok }} <label class="form-check-label" for="{{ form.wheels_ok.id_for_label }}">{{ form.wheels_ok.label }}</label></div>
+          <div class="form-check mb-2">{{ form.frame_ok }} <label class="form-check-label" for="{{ form.frame_ok.id_for_label }}">{{ form.frame_ok.label }}</label></div>
+          <div class="form-check mb-3">{{ form.repaired }} <label class="form-check-label" for="{{ form.repaired.id_for_label }}">{{ form.repaired.label }}</label></div>
+
+          <h2 class="h6 mb-2">Final Inspection Result</h2>
+          <div class="d-flex gap-3 mb-3">
+            {% for radio in form.result %}
+              <label class="ml-card-low px-3 py-2 d-flex align-items-center gap-2 mb-0" style="cursor:pointer;">
+                {{ radio.tag }} <strong>{{ radio.choice_label }}</strong>
+              </label>
+            {% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Technician Notes</label>
+            {{ form.notes }}
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Save Inspection</button>
+          <div class="form-text mt-2">Only a <strong>PASS</strong> moves this device to AVAILABLE.</div>
+        </form>
+      </div>
+
+      <div class="ml-card p-4">
+        <h2 class="h6 mb-2">Upload Inspection Photos</h2>
+        <form method="post" action="{% url 'devices:upload_photos' device.pk %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="stage" value="INSPECTION">
+          {{ photo_form.photos }}
+          <button type="submit" class="btn btn-outline-primary btn-sm w-100 mt-2">Upload &amp; Analyze</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right: AI Damage Suggestion panel -->
+    <div class="col-12 col-lg-7">
+      <div class="ml-card p-4">
+        <div class="ai-advisory-banner p-3 mb-3 d-flex align-items-center gap-2">
+          <i class="bi bi-info-circle-fill fs-5" aria-hidden="true"></i>
+          <strong>AI suggestion only. Technician decision is final.</strong>
+        </div>
+        <h2 class="h5 mb-3">Photo Damage Suggestions</h2>
+
+        {% for photo in photos %}
+          <div class="border rounded p-3 mb-3">
+            <div class="row g-3 align-items-start">
+              <div class="col-12 col-sm-4">
+                <img src="{{ photo.image.url }}" class="img-fluid rounded" style="max-height:160px;object-fit:cover;width:100%;" alt="Inspection photo">
+                <div class="small text-muted mt-1">{{ photo.get_stage_display }}</div>
+              </div>
+              <div class="col-12 col-sm-8">
+                {% with report=photo.ai_report %}
+                  {% if report %}
+                    {% if report.status == 'DONE' %}
+                      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        {% if report.is_uncertain %}
+                          <span class="status-pill status-uncertain">Uncertain, manual inspection needed</span>
+                        {% elif report.predicted_label == 'DAMAGED' %}
+                          <span class="status-pill status-damaged">DAMAGED</span>
+                        {% else %}
+                          <span class="status-pill status-good">{{ report.predicted_label }}</span>
+                        {% endif %}
+                        <span class="small text-muted font-mono">{{ report.model_version }}</span>
+                      </div>
+                      <div class="small fw-semibold mb-1 tabular-nums">
+                        Confidence: {% widthratio report.confidence 1 100 %}%
+                      </div>
+                      <div class="progress mb-2" style="height:10px;">
+                        <div class="progress-bar {% if report.is_uncertain %}bg-warning{% elif report.predicted_label == 'DAMAGED' %}bg-danger{% else %}bg-success{% endif %}"
+                             style="width: {% widthratio report.confidence 1 100 %}%;" role="progressbar"></div>
+                      </div>
+                      <div class="small text-muted mb-3">
+                        Probabilities:
+                        {% for k, v in report.probabilities.items %}
+                          <span class="me-2 font-mono">{{ k }}: {{ v|floatformat:2 }}</span>
+                        {% endfor %}
+                      </div>
+
+                      <form method="post" action="{% url 'ai_inspection:review_report' report.pk %}" class="border-top pt-2">
+                        {% csrf_token %}
+                        <div class="row g-2 align-items-center">
+                          <div class="col-12">
+                            <input type="text" name="technician_notes" value="{{ report.technician_notes }}" class="form-control form-control-sm" placeholder="Technician notes (saved for future retraining)...">
+                          </div>
+                          <div class="col-12 d-flex flex-wrap gap-2 align-items-center">
+                            <button name="technician_decision" value="CONFIRMED" class="btn btn-sm btn-success">Confirm</button>
+                            <button name="technician_decision" value="OVERRIDDEN" class="btn btn-sm btn-outline-danger">Override</button>
+                            {% if report.technician_decision != 'NONE' %}
+                              <span class="status-pill status-neutral ms-auto">Saved: {{ report.get_technician_decision_display }}</span>
+                            {% endif %}
+                          </div>
+                        </div>
+                      </form>
+                    {% elif report.status == 'FAILED' %}
+                      <div class="alert alert-secondary small mb-0">
+                        AI analysis failed ({{ report.error_message|default:"model unavailable" }}). Please inspect manually.
+                      </div>
+                    {% else %}
+                      <div class="small text-muted">AI analysis pending...</div>
+                    {% endif %}
+                  {% else %}
+                    <div class="small text-muted">No AI report yet for this photo.</div>
+                  {% endif %}
+                {% endwith %}
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">No photos uploaded yet for this device.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

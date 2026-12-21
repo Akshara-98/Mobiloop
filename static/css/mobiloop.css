@@ -1,0 +1,271 @@
+/* MobiLoop Design System — translated from Stitch DESIGN.md onto Bootstrap 5 */
+:root {
+  --ml-primary: #003471;
+  --ml-primary-container: #1D4B8F;
+  --ml-secondary: #895100;
+  --ml-secondary-soft: #FFEEE0;
+  --ml-secondary-ink: #5C3500;
+  --ml-success: #1B6B44;
+  --ml-success-soft: #DFF4E7;
+  --ml-success-ink: #0E4228;
+  --ml-warning: #895100;
+  --ml-warning-soft: #FFEEE0;
+  --ml-warning-ink: #5C3500;
+  --ml-error: #BA1A1A;
+  --ml-error-soft: #FFDAD6;
+  --ml-error-ink: #93000A;
+  --ml-bg: #FAF9F6;
+  --ml-surface: #FFFFFF;
+  --ml-surface-low: #F4F3F1;
+  --ml-surface-high: #E9E8E5;
+  --ml-text: #1A1C1A;
+  --ml-text-muted: #434751;
+  --ml-outline: #737782;
+  --ml-outline-variant: #C3C6D2;
+  --ml-radius: 8px;
+  --ml-radius-sm: 6px;
+  --ml-shadow: 0 1px 3px rgba(0, 26, 64, 0.06);
+
+  /* Bootstrap overrides */
+  --bs-primary: #003471;
+  --bs-primary-rgb: 0, 52, 113;
+  --bs-secondary: #895100;
+  --bs-body-bg: #FAF9F6;
+  --bs-body-color: #1A1C1A;
+  --bs-body-font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --bs-border-color: #C3C6D2;
+  --bs-border-radius: 6px;
+}
+
+html, body {
+  background-color: var(--ml-bg);
+  color: var(--ml-text);
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Bitter', Georgia, serif;
+  letter-spacing: -0.015em;
+}
+
+.font-mono, .otp-input, .code-display {
+  font-family: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessibility focus rings */
+:focus-visible {
+  outline: 2px solid var(--ml-primary) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--ml-primary);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  z-index: 2000;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+/* Navbar */
+.ml-navbar {
+  background-color: var(--ml-surface);
+  border-bottom: 1px solid var(--ml-outline-variant);
+}
+.ml-brand {
+  font-family: 'Bitter', Georgia, serif;
+  font-weight: 700;
+  color: var(--ml-primary) !important;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+.ml-navbar .nav-link {
+  color: var(--ml-text-muted);
+  font-weight: 500;
+  font-size: 0.95rem;
+  border-radius: var(--ml-radius-sm);
+  padding: 0.45rem 0.75rem;
+  transition: background-color 100ms ease-out, color 100ms ease-out;
+}
+.ml-navbar .nav-link:hover,
+.ml-navbar .nav-link.active {
+  color: var(--ml-primary);
+  background-color: var(--ml-surface-low);
+}
+
+/* Buttons */
+.btn-primary {
+  background-color: var(--ml-primary);
+  border-color: var(--ml-primary);
+  font-weight: 600;
+}
+.btn-primary:hover, .btn-primary:focus {
+  background-color: var(--ml-primary-container);
+  border-color: var(--ml-primary-container);
+}
+.btn-outline-primary {
+  color: var(--ml-primary);
+  border-color: var(--ml-primary);
+  font-weight: 600;
+}
+.btn-outline-primary:hover {
+  background-color: var(--ml-primary);
+  border-color: var(--ml-primary);
+  color: #fff;
+}
+.btn-ochre {
+  background-color: var(--ml-secondary);
+  border-color: var(--ml-secondary);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-ochre:hover {
+  background-color: #6E4100;
+  border-color: #6E4100;
+  color: #fff;
+}
+
+/* Cards */
+.ml-card {
+  background-color: var(--ml-surface);
+  border: 1px solid var(--ml-outline-variant);
+  border-radius: var(--ml-radius);
+  box-shadow: var(--ml-shadow);
+}
+.ml-card-low {
+  background-color: var(--ml-surface-low);
+  border: 1px solid var(--ml-outline-variant);
+  border-radius: var(--ml-radius);
+}
+
+/* Status pills */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.status-available, .status-pass, .status-approved, .status-confirmed, .status-good {
+  background-color: var(--ml-success-soft);
+  color: var(--ml-success-ink);
+}
+.status-pending, .status-refurbishing, .status-warning, .status-reinspection, .status-uncertain, .status-transfer_pending {
+  background-color: var(--ml-warning-soft);
+  color: var(--ml-warning-ink);
+}
+.status-damaged, .status-overdue, .status-fail, .status-rejected, .status-retired {
+  background-color: var(--ml-error-soft);
+  color: var(--ml-error-ink);
+}
+.status-lent, .status-donated, .status-info, .status-active, .status-extended {
+  background-color: #E3ECFA;
+  color: #003471;
+}
+.status-returned, .status-transferred, .status-neutral {
+  background-color: var(--ml-surface-high);
+  color: var(--ml-text-muted);
+}
+
+/* OTP Input */
+.otp-input {
+  font-size: 1.75rem;
+  letter-spacing: 0.65rem;
+  text-align: center;
+  font-weight: 500;
+  padding: 0.75rem 1rem;
+  border-radius: var(--ml-radius-sm);
+  border: 1.5px solid var(--ml-outline);
+}
+.otp-input:focus {
+  border-color: var(--ml-primary);
+}
+
+/* Device card image */
+.device-card-img {
+  height: 200px;
+  width: 100%;
+  object-fit: cover;
+  border-top-left-radius: calc(var(--ml-radius) - 1px);
+  border-top-right-radius: calc(var(--ml-radius) - 1px);
+  background-color: var(--ml-surface-low);
+}
+
+/* Hero */
+.ml-hero {
+  background: linear-gradient(135deg, #003471 0%, #1D4B8F 100%);
+  color: #fff;
+  border-radius: 12px;
+}
+
+/* AI Advisory banner */
+.ai-advisory-banner {
+  background-color: var(--ml-warning-soft);
+  color: var(--ml-warning-ink);
+  border: 1px solid #E5B982;
+  border-radius: var(--ml-radius-sm);
+}
+
+/* Lifecycle timeline */
+.lifecycle-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.lifecycle-step {
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background-color: var(--ml-surface-high);
+  color: var(--ml-text-muted);
+}
+.lifecycle-step.is-active {
+  background-color: var(--ml-primary);
+  color: #fff;
+}
+.lifecycle-step.is-done {
+  background-color: var(--ml-success-soft);
+  color: var(--ml-success-ink);
+}
+
+/* Stat cards */
+.stat-value {
+  font-family: 'Bitter', Georgia, serif;
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1.15;
+  color: var(--ml-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+footer.ml-footer {
+  background-color: var(--ml-surface);
+  border-top: 1px solid var(--ml-outline-variant);
+  color: var(--ml-text-muted);
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

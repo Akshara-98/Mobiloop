@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Approvals Queue — MobiLoop Admin{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h2 mb-4">Admin Approvals &amp; Loan Settings</h1>
+
+  <!-- 1. Borrower Verification -->
+  <div class="ml-card p-4 mb-4">
+    <h2 class="h5 mb-3">Borrower ID / Prescription Verification</h2>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Borrower</th><th>Metrics</th><th>Private Documents</th><th>Decision</th></tr></thead>
+        <tbody>
+          {% for p in pending_borrowers %}
+            <tr>
+              <td><div class="fw-semibold">{{ p.user.full_name }}</div><div class="small text-muted">{{ p.user.email }} · {{ p.user.city }}</div></td>
+              <td class="small">{{ p.height_cm|default:"—" }} cm / {{ p.weight_kg|default:"—" }} kg</td>
+              <td class="small">
+                {% if p.id_document %}<a href="{% url 'accounts:download_borrower_doc' p.id 'id' %}" class="me-2">ID File</a>{% endif %}
+                {% if p.prescription_document %}<a href="{% url 'accounts:download_borrower_doc' p.id 'prescription' %}">Prescription</a>{% endif %}
+                {% if not p.id_document and not p.prescription_document %}<span class="text-muted">None uploaded</span>{% endif %}
+              </td>
+              <td>
+                <form method="post" action="{% url 'dashboard:review_borrower' p.id %}" class="d-flex flex-wrap gap-1 align-items-center">
+                  {% csrf_token %}
+                  <input type="text" name="notes" class="form-control form-control-sm" style="max-width:170px;" placeholder="Optional note">
+                  <button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+                  <button name="action" value="reject" class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted text-center py-3">No pending borrower approvals.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2. Loan Requests -->
+  <div class="ml-card p-4 mb-4">
+    <h2 class="h5 mb-3">Pending Loan Requests</h2>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Borrower</th><th>Category / Device</th><th>Notes</th><th>Decision</th></tr></thead>
+        <tbody>
+          {% for req in pending_loan_requests %}
+            <tr>
+              <td><div class="fw-semibold">{{ req.borrower.full_name }}</div><div class="small text-muted">{{ req.borrower.email }}</div></td>
+              <td>{{ req.category.name }}{% if req.preferred_device %}<div class="small text-muted">{{ req.preferred_device.name }}</div>{% endif %}</td>
+              <td class="small text-muted">{{ req.notes|default:"—" }}</td>
+              <td>
+                <form method="post" action="{% url 'dashboard:review_loan_request' req.id %}" class="d-flex gap-1">
+                  {% csrf_token %}
+                  <button name="action" value="approve" class="btn btn-sm btn-success">Approve &amp; Lend</button>
+                  <button name="action" value="reject" class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted text-center py-3">No pending loan requests.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 3. Extension Requests -->
+  <div class="ml-card p-4 mb-4">
+    <h2 class="h5 mb-3">Pending Extension Requests</h2>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Loan / Borrower</th><th>Extra Days</th><th>Reason</th><th>Decision</th></tr></thead>
+        <tbody>
+          {% for ext in pending_extensions %}
+            <tr>
+              <td><div class="fw-semibold">{{ ext.loan.device.name }}</div><div class="small text-muted">{{ ext.loan.borrower.full_name }} · Due {{ ext.loan.due_date }}</div></td>
+              <td class="tabular-nums">+{{ ext.extra_days }} days</td>
+              <td class="small">{{ ext.reason }}</td>
+              <td>
+                <form method="post" action="{% url 'dashboard:review_extension' ext.id %}" class="d-flex gap-1 align-items-center">
+                  {% csrf_token %}
+                  <input type="text" name="note" class="form-control form-control-sm" style="max-width:160px;" placeholder="Note">
+                  <button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+                  <button name="action" value="reject" class="btn btn-sm btn-outline-danger">Decline</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-muted text-center py-3">No pending extensions.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 4. Category Loan Period Configuration -->
+  <div class="ml-card p-4">
+    <h2 class="h5 mb-3">Configure Loan Periods &amp; Extension Limits</h2>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Category</th><th>Default Loan Days</th><th>Max Extensions</th><th></th></tr></thead>
+        <tbody>
+          {% for cat in categories %}
+            <tr>
+              <form method="post" action="{% url 'dashboard:update_category' cat.id %}">
+                {% csrf_token %}
+                <td class="fw-semibold">{{ cat.name }}</td>
+                <td><input type="number" name="default_loan_days" value="{{ cat.default_loan_days }}" min="1" max="365" class="form-control form-control-sm" style="max-width:110px;"></td>
+                <td><input type="number" name="max_extensions" value="{{ cat.max_extensions }}" min="0" max="10" class="form-control form-control-sm" style="max-width:110px;"></td>
+                <td><button type="submit" class="btn btn-sm btn-outline-primary">Save</button></td>
+              </form>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

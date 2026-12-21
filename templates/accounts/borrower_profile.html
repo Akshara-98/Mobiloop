@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Borrower Profile &amp; Verification — MobiLoop{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+      <div class="ml-card p-4 p-md-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h1 class="h3 mb-1">Borrower Profile &amp; Documents</h1>
+            <p class="text-muted small mb-0">Upload your ID or prescription so an admin can approve loan requests.</p>
+          </div>
+          <span class="status-pill status-{{ profile.approval_status|lower }}">
+            {% if profile.approval_status == 'APPROVED' %}<i class="bi bi-check-circle-fill"></i>
+            {% elif profile.approval_status == 'REJECTED' %}<i class="bi bi-x-circle-fill"></i>
+            {% else %}<i class="bi bi-hourglass-split"></i>{% endif %}
+            {{ profile.get_approval_status_display }}
+          </span>
+        </div>
+
+        {% if profile.approval_notes %}
+          <div class="alert alert-info small"><strong>Reviewer note:</strong> {{ profile.approval_notes }}</div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-6">
+              <label for="{{ form.height_cm.id_for_label }}" class="form-label fw-semibold">Height (cm)</label>
+              {{ form.height_cm }}
+              <div class="form-text">Used to recommend the best-fitting device.</div>
+              {% for err in form.height_cm.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="{{ form.weight_kg.id_for_label }}" class="form-label fw-semibold">Weight (kg)</label>
+              {{ form.weight_kg }}
+              {% for err in form.weight_kg.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="{{ form.id_document.id_for_label }}" class="form-label fw-semibold">Government ID Document (private)</label>
+            {{ form.id_document }}
+            {% if profile.id_document %}
+              <div class="small mt-1">
+                Uploaded: <a href="{% url 'accounts:download_borrower_doc' profile.id 'id' %}">Download current ID</a>
+              </div>
+            {% endif %}
+            {% for err in form.id_document.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-4">
+            <label for="{{ form.prescription_document.id_for_label }}" class="form-label fw-semibold">Doctor Prescription / Referral (private)</label>
+            {{ form.prescription_document }}
+            {% if profile.prescription_document %}
+              <div class="small mt-1">
+                Uploaded: <a href="{% url 'accounts:download_borrower_doc' profile.id 'prescription' %}">Download current prescription</a>
+              </div>
+            {% endif %}
+            {% for err in form.prescription_document.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="alert alert-light border small text-muted mb-4">
+            <i class="bi bi-lock-fill me-1"></i> Your documents are stored privately and are visible only to you and MobiLoop administrators. Max 5 MB (PDF, JPG, PNG, WEBP).
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg">Save Profile &amp; Submit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

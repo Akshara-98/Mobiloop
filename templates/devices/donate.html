@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Donate a Device — MobiLoop{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+      <div class="ml-card p-4 p-md-5">
+        <h1 class="h2 mb-1">Donate an Assistive Device</h1>
+        <p class="text-muted mb-4">Your donation will be inspected by a volunteer technician and matched with someone in need.</p>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold">Category</label>
+              {{ form.category }}
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold">Condition</label>
+              {{ form.condition }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Device Name</label>
+              {{ form.name }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Description</label>
+              {{ form.description }}
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold">Size</label>
+              {{ form.size }}
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold">Weight Capacity (kg)</label>
+              {{ form.weight_capacity_kg }}
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold">City</label>
+              {{ form.city }}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Min Height (cm)</label>
+              {{ form.height_min_cm }}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold">Max Height (cm)</label>
+              {{ form.height_max_cm }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Photos (up to 5, JPG/PNG/WEBP, max 5 MB each)</label>
+              {{ form.photos }}
+              <div class="form-text">
+                <i class="bi bi-shield-lock me-1"></i> Location/EXIF metadata is stripped automatically for your privacy.
+              </div>
+              <div id="photo-preview" class="d-flex flex-wrap gap-2 mt-2"></div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg mt-4">Submit Donation</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const input = document.querySelector('input[type="file"][name="photos"]');
+const preview = document.getElementById('photo-preview');
+if (input && preview) {
+  input.addEventListener('change', () => {
+    preview.innerHTML = '';
+    Array.from(input.files).slice(0, 5).forEach(file => {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      img.alt = file.name;
+      img.style.cssText = 'width:84px;height:84px;object-fit:cover;border-radius:6px;border:1px solid #C3C6D2;';
+      preview.appendChild(img);
+    });
+  });
+}
+</script>
+{% endblock %}

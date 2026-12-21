@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My Loans — MobiLoop{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h2 mb-0">My Loans</h1>
+    <div class="d-flex gap-2">
+      <a href="{% url 'accounts:borrower_profile' %}" class="btn btn-outline-primary btn-sm">Profile &amp; ID</a>
+      <a href="{% url 'devices:list' %}" class="btn btn-primary btn-sm">Browse Devices</a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    {% for loan in loans %}
+      <div class="col-12">
+        <div class="ml-card p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <h2 class="h5 mb-1"><a href="{% url 'devices:detail' loan.device.pk %}" class="text-decoration-none">{{ loan.device.name }}</a></h2>
+              <div class="small text-muted">{{ loan.device.category.name }} · Borrowed {{ loan.start_date }} · Due <strong class="tabular-nums">{{ loan.due_date }}</strong> · Extensions used: {{ loan.extension_count }}/{{ loan.device.category.max_extensions }}</div>
+            </div>
+            <span class="status-pill status-{{ loan.status|lower }}">{{ loan.get_status_display }}</span>
+          </div>
+
+          {% if loan.is_open %}
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <a href="{% url 'loans:request_extension' loan.pk %}" class="btn btn-sm btn-outline-primary">Request Extension</a>
+              <a href="{% url 'transfers:initiate' loan.pk %}" class="btn btn-sm btn-ochre">Ready to Pass On</a>
+              <a href="{% url 'loans:return_loan' loan.pk %}" class="btn btn-sm btn-outline-secondary">Return to Center</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="ml-card-low p-5 text-center">
+          <p class="text-muted mb-3">You don't have any loans yet.</p>
+          <a href="{% url 'devices:list' %}" class="btn btn-primary">Browse Available Devices</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

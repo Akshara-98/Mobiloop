@@ -1,0 +1,24 @@
+{
+  "dataset_source": "datasets/corrosion_rust/Corrosion",
+  "processed_dir": "datasets/processed",
+  "output_dir": "models_store",
+  "checkpoint_dir": "ml/checkpoints",
+  "class_mapping": {
+    "no rust": "GOOD",
+    "rust": "DAMAGED"
+  },
+  "classes": ["GOOD", "DAMAGED"],
+  "damaged_class": "DAMAGED",
+  "input_size": 224,
+  "seed": 42,
+  "split_ratios": [0.7, 0.15, 0.15],
+  "batch_size": 32,
+  "head_epochs": 5,
+  "finetune_epochs": 10,
+  "head_lr": 0.001,
+  "finetune_lr": 0.0001,
+  "weight_decay": 0.0001,
+  "patience": 4,
+  "min_recall_target": 0.90,
+  "model_version": "mobilenetv2-rust-v1"
+}

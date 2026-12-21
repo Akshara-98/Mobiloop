@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Handover Details — MobiLoop{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-7 col-lg-5">
+      <div class="ml-card p-4 text-center">
+        <span class="status-pill status-{{ transfer.status|lower }} mb-2">{{ transfer.get_status_display }}</span>
+        <h1 class="h4 mb-1">{{ transfer.loan.device.name }}</h1>
+        <p class="small text-muted mb-3">{{ transfer.from_user.full_name }} &rarr; {{ transfer.to_user.full_name|default:"Center" }}</p>
+
+        {% if transfer.method == 'DIRECT' and transfer.status == 'PENDING_CONFIRMATION' %}
+          {% if plain_code %}
+            <div class="ml-card-low p-3 mb-3">
+              <div class="small text-muted mb-1">Share this 6-digit handover code (shown once):</div>
+              <div class="code-display fs-2 fw-bold" style="letter-spacing:0.35rem;color:var(--ml-primary);">{{ plain_code }}</div>
+            </div>
+          {% endif %}
+          <img src="{% url 'transfers:qr' transfer.pk %}" alt="Handover QR code" class="img-fluid mb-2" style="max-width:200px;">
+          {% if transfer.expires_at %}
+            <div class="small text-muted mb-3">Expires: {{ transfer.expires_at }}</div>
+          {% endif %}
+          {% if user == transfer.to_user %}
+            <a href="{% url 'transfers:confirm' transfer.pk %}" class="btn btn-success w-100">Confirm Receipt</a>
+          {% endif %}
+        {% endif %}
+
+        <div class="text-start small border-top pt-3 mt-3">
+          <strong>Condition notes:</strong> {{ transfer.condition_notes|default:"None" }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Register — MobiLoop{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-7 col-lg-5">
+    <div class="card card-mobiloop p-4 p-md-5">
+      <div class="text-center mb-4">
+        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary mb-3" style="width: 56px; height: 56px;">
+          <i class="bi bi-person-plus fs-4" aria-hidden="true"></i>
+        </span>
+        <h1 class="h3 mb-1">Join MobiLoop</h1>
+        <p class="text-muted small mb-0">Create your account to donate or borrow assistive devices.</p>
+      </div>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="id_full_name" class="form-label fw-semibold">Full name</label>
+          <input type="text" name="full_name" id="id_full_name" class="form-control" required autofocus>
+        </div>
+        <div class="mb-3">
+          <label for="id_email" class="form-label fw-semibold">Email address</label>
+          <input type="email" name="email" id="id_email" class="form-control" placeholder="you@example.com" required>
+        </div>
+        <div class="mb-4">
+          <label for="id_role" class="form-label fw-semibold">I want to join as</label>
+          <select name="role" id="id_role" class="form-select">
+            <option value="BORROWER">Borrower — Borrow an assistive device</option>
+            <option value="DONOR">Donor — Donate an assistive device</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-100">Create Account</button>
+      </form>
+
+      <hr class="my-4">
+      <p class="text-center small text-muted mb-0">
+        Already have an account? <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

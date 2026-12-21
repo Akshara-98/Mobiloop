@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Browse Devices — MobiLoop{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h2 mb-1">Browse Assistive Devices</h1>
+      <p class="text-muted small mb-0">Filter by category, size, height range, weight capacity, city, or availability.</p>
+    </div>
+    {% if user.is_authenticated and user.role == 'BORROWER' %}
+      <a href="{% url 'loans:waiting_list' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-list-ol me-1"></i> Join Waiting List
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="row g-4">
+    <!-- Filter sidebar -->
+    <div class="col-12 col-lg-3">
+      <form method="get" class="ml-card p-3">
+        <h2 class="h6 mb-3"><i class="bi bi-funnel me-1"></i> Filters</h2>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Search</label>
+          <input type="text" name="q" value="{{ request.GET.q }}" class="form-control form-control-sm" placeholder="Wheelchair, walker...">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Category</label>
+          {{ filter.form.category }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Size</label>
+          {{ filter.form.size }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Min weight capacity (kg)</label>
+          {{ filter.form.min_weight_capacity }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Fits height (cm)</label>
+          {{ filter.form.height_cm }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">City</label>
+          {{ filter.form.city }}
+        </div>
+        <div class="form-check mb-3">
+          {{ filter.form.available_only }}
+          <label class="form-check-label small" for="{{ filter.form.available_only.id_for_label }}">Available now only</label>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Sort by</label>
+          <select name="sort" class="form-select form-select-sm">
+            <option value="best_match" {% if sort == 'best_match' %}selected{% endif %}>Best Match for Profile</option>
+            <option value="available" {% if sort == 'available' %}selected{% endif %}>Availability</option>
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest Added</option>
+          </select>
+        </div>
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+          <a href="{% url 'devices:list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Device Grid -->
+    <div class="col-12 col-lg-9">
+      <div class="row g-3">
+        {% for device in devices %}
+          <div class="col-12 col-sm-6 col-xl-4">
+            <div class="ml-card h-100 d-flex flex-column">
+              {% if device.photo %}
+                <img src="{{ device.photo.url }}" class="device-card-img" alt="{{ device.name }}">
+              {% else %}
+                <div class="device-card-img d-flex align-items-center justify-content-center text-muted">
+                  <i class="bi {{ device.category.icon }} fs-1" aria-hidden="true"></i>
+                </div>
+              {% endif %}
+              <div class="p-3 d-flex flex-column flex-grow-1">
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                  <span class="status-pill status-{{ device.status|lower }}">{{ device.get_status_display }}</span>
+                  {% if device.pk in best_match_ids %}
+                    <span class="status-pill status-approved"><i class="bi bi-stars"></i> Best Match</span>
+                  {% endif %}
+                </div>
+                <div class="small text-muted mb-1">{{ device.category.name }}</div>
+                <h3 class="h6 fw-semibold mb-2">{{ device.name }}</h3>
+                <div class="small text-muted mb-3">
+                  {% if device.size %}{{ device.get_size_display }}{% endif %}
+                  {% if device.weight_capacity_kg %} · up to {{ device.weight_capacity_kg }} kg{% endif %}
+                  {% if device.city %}<br><i class="bi bi-geo-alt me-1"></i>{{ device.city }}{% endif %}
+                </div>
+                <a href="{% url 'devices:detail' device.pk %}" class="btn btn-outline-primary btn-sm mt-auto">View Details</a>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12">
+            <div class="ml-card-low p-5 text-center">
+              <p class="text-muted mb-3">No devices match your current filters.</p>
+              {% if user.is_authenticated and user.role == 'BORROWER' %}
+                <a href="{% url 'loans:waiting_list' %}" class="btn btn-primary btn-sm">Join Waiting List</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

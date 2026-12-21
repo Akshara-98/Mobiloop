@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sign Out — MobiLoop{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-sm-8 col-md-5 col-lg-4">
+      <div class="ml-card p-4 text-center">
+        <h1 class="h4 mb-2">Sign out of MobiLoop?</h1>
+        <p class="text-muted small mb-4">You can sign back in anytime with a 6-digit code sent to <strong>{{ user.email }}</strong>.</p>
+        <form method="post" class="d-flex justify-content-center gap-2">
+          {% csrf_token %}
+          <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-danger">Sign Out</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

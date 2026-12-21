@@ -1,0 +1,11 @@
+# Offline training environment only (do NOT install in Railway web image)
+torch>=2.3
+torchvision>=0.18
+scikit-learn>=1.5
+matplotlib>=3.9
+numpy>=1.26
+Pillow>=10.4
+onnx>=1.16
+onnxruntime>=1.19
+pyyaml>=6.0
+tqdm>=4.66

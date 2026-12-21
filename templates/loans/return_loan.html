@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Return Device — MobiLoop{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-7 col-lg-6">
+      <div class="ml-card p-4">
+        <h1 class="h4 mb-1">Return '{{ loan.device.name }}'</h1>
+        <p class="text-muted small mb-3">Upload return photos (optional, up to 5) to help technicians inspect the device quickly.</p>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Return Photos</label>
+            {{ photo_form.photos }}
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'loans:my_loans' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary flex-grow-1">Confirm Return</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

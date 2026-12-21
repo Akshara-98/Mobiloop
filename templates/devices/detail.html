@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}{{ device.name }} — MobiLoop{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="mb-3">
+    <a href="{% url 'devices:list' %}" class="small text-decoration-none">&larr; Back to Browse Devices</a>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left column: info, gallery, specs, timeline -->
+    <div class="col-12 col-lg-8">
+      <div class="ml-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+          <div>
+            <div class="small text-muted mb-1">{{ device.category.name }}</div>
+            <h1 class="h2 mb-1">{{ device.name }}</h1>
+            <div class="small text-muted">
+              {% if device.city %}<i class="bi bi-geo-alt me-1"></i>{{ device.city }} · {% endif %}
+              Condition: <strong>{{ device.get_condition_display }}</strong>
+            </div>
+          </div>
+          <div class="d-flex flex-column align-items-end gap-1">
+            <span class="status-pill status-{{ device.status|lower }}">{{ device.get_status_display }}</span>
+            <span class="badge bg-light text-dark border tabular-nums">
+              Transferred {{ device.times_transferred }} of {{ max_transfers }} times
+            </span>
+          </div>
+        </div>
+
+        {% if device.needs_attention and can_see_ai %}
+          <div class="ai-advisory-banner p-3 mb-3 small">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            <strong>Needs Attention:</strong> {{ device.needs_attention_reason|default:"Flagged for technician re-inspection." }}
+          </div>
+        {% endif %}
+
+        {% if device.description %}
+          <p class="mb-3">{{ device.description }}</p>
+        {% endif %}
+
+        <!-- Lifecycle timeline -->
+        <h2 class="h6 mb-2 mt-4">Lifecycle Progress</h2>
+        <ul class="lifecycle-steps mb-4">
+          {% for code, label in lifecycle_steps %}
+            <li class="lifecycle-step {% if device.status == code %}is-active{% endif %}">{{ label }}</li>
+          {% endfor %}
+        </ul>
+
+        <!-- Specs table -->
+        <h2 class="h6 mb-2">Device Specifications</h2>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <tbody>
+              <tr><th class="text-muted w-25">Size</th><td>{{ device.get_size_display }}</td></tr>
+              <tr><th class="text-muted">Weight Capacity</th><td class="tabular-nums">{% if device.weight_capacity_kg %}{{ device.weight_capacity_kg }} kg{% else %}—{% endif %}</td></tr>
+              <tr><th class="text-muted">Height Range</th><td class="tabular-nums">{% if device.height_min_cm or device.height_max_cm %}{{ device.height_min_cm|default:"?" }} – {{ device.height_max_cm|default:"?" }} cm{% else %}—{% endif %}</td></tr>
+              <tr><th class="text-muted">Default Loan Period</th><td class="tabular-nums">{{ device.category.default_loan_days }} days (max {{ device.category.max_extensions }} extensions)</td></tr>
+              <tr><th class="text-muted">Pricing</th><td>{% if device.pricing_type == 'PAID' %}Paid ({{ device.amount }}){% else %}<span class="badge bg-success-subtle text-success">Free</span>{% endif %}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Photo Gallery -->
+      <div class="ml-card p-4 mb-4">
+        <h2 class="h5 mb-3">Photo Gallery</h2>
+        <div class="row g-3">
+          {% for photo in device.photos.all %}
+            <div class="col-6 col-md-4">
+              <div class="border rounded overflow-hidden h-100">
+                <img src="{{ photo.image.url }}" class="w-100" style="height:150px;object-fit:cover;" alt="Device photo ({{ photo.get_stage_display }})">
+                <div class="p-2 small">
+                  <span class="badge bg-light text-dark border">{{ photo.get_stage_display }}</span>
+                  {% if can_see_ai and photo.ai_report %}
+                    <div class="mt-1">
+                      {% if photo.ai_report.status == 'DONE' %}
+                        <span class="status-pill {% if photo.ai_report.is_uncertain %}status-uncertain{% elif photo.ai_report.predicted_label == 'DAMAGED' %}status-damaged{% else %}status-good{% endif %}">
+                          AI: {% if photo.ai_report.is_uncertain %}Uncertain{% else %}{{ photo.ai_report.predicted_label }}{% endif %}
+                          ({{ photo.ai_report.confidence|floatformat:2 }})
+                        </span>
+                      {% elif photo.ai_report.status == 'FAILED' %}
+                        <span class="status-pill status-neutral">AI unavailable</span>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% empty %}
+            <div class="col-12 text-muted small">No photos uploaded yet.</div>
+          {% endfor %}
+        </div>
+
+        {% if photo_form %}
+          <hr class="my-3">
+          <form method="post" action="{% url 'devices:upload_photos' device.pk %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-2 align-items-end">
+              <div class="col-12 col-sm-4">
+                <label class="form-label small fw-semibold">Stage</label>
+                <select name="stage" class="form-select form-select-sm">
+                  <option value="INSPECTION">Inspection</option>
+                  <option value="DONATION">Donation</option>
+                  <option value="RETURN">Return</option>
+                  <option value="HANDOVER">Handover</option>
+                </select>
+              </div>
+              <div class="col-12 col-sm-5">
+                <label class="form-label small fw-semibold">Add Photos (max 5)</label>
+                {{ photo_form.photos }}
+              </div>
+              <div class="col-12 col-sm-3">
+                <button type="submit" class="btn btn-outline-primary btn-sm w-100">Upload</button>
+              </div>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+
+      <!-- Feedback -->
+      <div class="ml-card p-4">
+        <h2 class="h5 mb-3">Borrower Feedback</h2>
+        {% if feedback_form %}
+          <form method="post" action="{% url 'devices:feedback' device.pk %}" class="mb-4 pb-3 border-bottom">
+            {% csrf_token %}
+            <div class="row g-2 mb-2">
+              <div class="col-12 col-sm-4">{{ feedback_form.rating }}</div>
+              <div class="col-12 col-sm-8">{{ feedback_form.comment }}</div>
+            </div>
+            <button type="submit" class="btn btn-sm btn-primary">Submit Feedback</button>
+          </form>
+        {% endif %}
+        {% for fb in device.feedbacks.all %}
+          <div class="mb-3 pb-2 border-bottom">
+            <div class="d-flex justify-content-between small">
+              <strong>{{ fb.user.full_name }}</strong>
+              <span class="text-warning">{{ fb.rating }} / 5 ★</span>
+            </div>
+            <p class="small mb-0 text-muted">{{ fb.comment }}</p>
+          </div>
+        {% empty %}
+          <p class="small text-muted mb-0">No reviews yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right column: Action & QR -->
+    <div class="col-12 col-lg-4">
+      <div class="ml-card p-4 mb-4">
+        <h2 class="h6 mb-3">Actions</h2>
+        {% if device.status == 'AVAILABLE' %}
+          {% if user.is_authenticated and user.role == 'BORROWER' %}
+            {% if borrower_approved %}
+              <a href="{% url 'loans:request_loan' device.pk %}" class="btn btn-primary w-100 mb-2">Request Loan</a>
+            {% else %}
+              <div class="alert alert-warning small">Upload your ID or prescription and await admin approval to request a loan.</div>
+              <a href="{% url 'accounts:borrower_profile' %}" class="btn btn-outline-primary w-100 mb-2">Complete Borrower Profile</a>
+            {% endif %}
+          {% elif not user.is_authenticated %}
+            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary w-100 mb-2">Sign In to Request Loan</a>
+          {% endif %}
+        {% else %}
+          {% if user.is_authenticated and user.role == 'BORROWER' %}
+            <a href="{% url 'loans:waiting_list' %}" class="btn btn-ochre w-100 mb-2">Join Waiting List</a>
+          {% endif %}
+        {% endif %}
+
+        {% if can_see_ai %}
+          <a href="{% url 'devices:inspect' device.pk %}" class="btn btn-outline-primary w-100 mt-2">
+            <i class="bi bi-clipboard2-check me-1"></i> Open Inspection &amp; AI Panel
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="ml-card p-4 text-center">
+        <h2 class="h6 mb-2">Device QR Label</h2>
+        {% if device.qr_code %}
+          <img src="{{ device.qr_code.url }}" alt="QR code for {{ device.name }}" class="img-fluid mb-2" style="max-width:190px;">
+          <div class="small text-muted mb-2">Scan to inspect or view lifecycle history</div>
+          <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-printer me-1"></i> Print Label
+          </button>
+        {% else %}
+          <p class="small text-muted mb-0">QR code not generated yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}MobiLoop — Borrow, Donate &amp; Refurbish Assistive Devices{% endblock %}
+{% block content %}
+<div class="container">
+  <!-- Hero -->
+  <section class="ml-hero p-4 p-md-5 mb-5">
+    <div class="row align-items-center g-4">
+      <div class="col-12 col-lg-8">
+        <span class="badge rounded-pill mb-3" style="background:rgba(255,255,255,0.16);color:#fff;">
+          Community Assistive Device Network
+        </span>
+        <h1 class="display-5 fw-bold mb-3">Keep mobility aids moving to those who need them.</h1>
+        <p class="lead mb-4 opacity-90" style="max-width:60ch;">
+          MobiLoop connects generous donors, volunteer refurbishing technicians, and borrowers for
+          wheelchairs, walkers, crutches, walking sticks, and hearing aids — with early direct handover when someone else needs a device sooner.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'devices:list' %}" class="btn btn-light btn-lg fw-semibold" style="color:var(--ml-primary);">
+            <i class="bi bi-search me-1"></i> Browse Devices
+          </a>
+          <a href="{% url 'devices:donate' %}" class="btn btn-ochre btn-lg">
+            <i class="bi bi-gift me-1"></i> Donate a Device
+          </a>
+        </div>
+      </div>
+      <div class="col-12 col-lg-4">
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.12);">
+              <div class="fs-2 fw-bold tabular-nums">{{ stats.in_circulation }}</div>
+              <div class="small opacity-75">Devices in Circulation</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.12);">
+              <div class="fs-2 fw-bold tabular-nums">{{ stats.available_now }}</div>
+              <div class="small opacity-75">Ready to Borrow</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.12);">
+              <div class="fs-2 fw-bold tabular-nums">{{ stats.active_loans }}</div>
+              <div class="small opacity-75">Active Loans</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-3 rounded-3" style="background:rgba(255,255,255,0.12);">
+              <div class="fs-2 fw-bold tabular-nums">{{ stats.transfers_completed }}</div>
+              <div class="small opacity-75">Passed On Early</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+      <h2 class="h3 mb-0">Browse by Device Type</h2>
+      <a href="{% url 'devices:list' %}" class="fw-semibold text-decoration-none">View all &rarr;</a>
+    </div>
+    <div class="row g-3">
+      {% for cat in categories %}
+        <div class="col-6 col-md-4 col-lg">
+          <a href="{% url 'devices:list' %}?category={{ cat.pk }}" class="ml-card p-3 d-block h-100 text-decoration-none text-reset">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
+                 style="width:42px;height:42px;background:#E3ECFA;color:var(--ml-primary);">
+              <i class="bi {{ cat.icon }} fs-5" aria-hidden="true"></i>
+            </div>
+            <div class="fw-semibold">{{ cat.name }}</div>
+            <div class="small text-muted tabular-nums">{{ cat.available_count }} available / {{ cat.total_count }} total</div>
+          </a>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="ml-card-low p-4 text-center text-muted">
+            Device categories will appear here once seeded or added in Admin.
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- How Handover Works -->
+  <section class="mb-4">
+    <h2 class="h3 mb-3">How MobiLoop Works</h2>
+    <div class="row g-3">
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="ml-card p-4 h-100">
+          <div class="status-pill status-lent mb-2">Step 1</div>
+          <h3 class="h5">Donate</h3>
+          <p class="small text-muted mb-0">Share unused assistive devices with photos. A unique QR label is generated automatically.</p>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="ml-card p-4 h-100">
+          <div class="status-pill status-pending mb-2">Step 2</div>
+          <h3 class="h5">Inspect &amp; Refurbish</h3>
+          <p class="small text-muted mb-0">Volunteer technicians check safety checklists with advisory AI photo damage suggestions.</p>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="ml-card p-4 h-100">
+          <div class="status-pill status-available mb-2">Step 3</div>
+          <h3 class="h5">Borrow</h3>
+          <p class="small text-muted mb-0">Approved borrowers find the best-fitting device and receive helpful return reminders.</p>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="ml-card p-4 h-100">
+          <div class="status-pill status-returned mb-2">Step 4</div>
+          <h3 class="h5">Pass On Early</h3>
+          <p class="small text-muted mb-0">When someone joins the waiting list, borrowers can hand over directly via QR &amp; 6-digit code.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

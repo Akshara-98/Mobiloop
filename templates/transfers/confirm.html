@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Confirm Direct Handover — MobiLoop{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-7 col-lg-5">
+      <div class="ml-card p-4">
+        <h1 class="h4 mb-1">Confirm Handover</h1>
+        <p class="text-muted small mb-3">
+          Receive <strong>{{ transfer.loan.device.name }}</strong> from {{ transfer.from_user.full_name }}.
+        </p>
+
+        <!-- html5-qrcode camera scanner -->
+        <div class="ml-card-low p-3 mb-3 text-center">
+          <button type="button" id="start-scan-btn" class="btn btn-sm btn-outline-primary mb-2">
+            <i class="bi bi-qr-code-scan me-1"></i> Scan QR with Camera
+          </button>
+          <div id="qr-reader" style="width:100%;"></div>
+          <div id="scan-status" class="small text-muted mt-1" aria-live="polite"></div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">6-Digit Handover Code</label>
+            <input type="text" name="code" class="form-control otp-input" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required placeholder="000000">
+          </div>
+
+          <h2 class="h6 mb-2">Recipient Condition Checklist</h2>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="clean" id="r1" checked><label class="form-check-label small" for="r1">Clean</label></div></div>
+            <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="brakes_ok" id="r2" checked><label class="form-check-label small" for="r2">Brakes OK</label></div></div>
+            <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="wheels_ok" id="r3" checked><label class="form-check-label small" for="r3">Wheels OK</label></div></div>
+            <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="frame_ok" id="r4" checked><label class="form-check-label small" for="r4">Frame OK</label></div></div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Condition Notes</label>
+            <textarea name="condition_notes" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Handover Photos (optional)</label>
+            {{ photo_form.photos }}
+          </div>
+          <button type="submit" class="btn btn-success btn-lg w-100">Confirm &amp; Start My Loan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const btn = document.getElementById('start-scan-btn');
+const statusEl = document.getElementById('scan-status');
+if (btn && window.Html5Qrcode) {
+  btn.addEventListener('click', () => {
+    btn.disabled = true;
+    statusEl.textContent = 'Starting camera...';
+    const scanner = new Html5Qrcode("qr-reader");
+    scanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 220, height: 220 } },
+      (decodedText) => {
+        scanner.stop();
+        statusEl.textContent = 'QR scanned!';
+        if (decodedText.startsWith('http')) {
+          window.location.href = decodedText;
+        }
+      },
+      () => {}
+    ).catch(err => {
+      statusEl.textContent = 'Camera unavailable — please enter the 6-digit code manually.';
+      btn.disabled = false;
+    });
+  });
+}
+</script>
+{% endblock %}

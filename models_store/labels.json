@@ -1,0 +1,10 @@
+{
+  "model_version": "mobilenetv2-rust-v1",
+  "classes": [
+    "GOOD",
+    "DAMAGED"
+  ],
+  "damaged_class": "DAMAGED",
+  "decision_threshold": 0.4876,
+  "input_size": 224
+}

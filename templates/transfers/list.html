@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Pass-On &amp; Handovers — MobiLoop{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h2 mb-4">Early Return &amp; Direct Handovers</h1>
+
+  {% if active_loans %}
+    <div class="ml-card p-4 mb-4">
+      <h2 class="h5 mb-3">Pass On an Active Loan</h2>
+      <div class="d-flex flex-wrap gap-2">
+        {% for loan in active_loans %}
+          <a href="{% url 'transfers:initiate' loan.pk %}" class="btn btn-ochre">
+            <i class="bi bi-arrow-left-right me-1"></i> Pass on {{ loan.device.name }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="ml-card p-4">
+    <h2 class="h5 mb-3">Your Transfers</h2>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Device</th><th>Method</th><th>From / To</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for tr in transfers %}
+            <tr>
+              <td class="fw-semibold">{{ tr.loan.device.name }}</td>
+              <td>{{ tr.get_method_display }}</td>
+              <td class="small">{{ tr.from_user.full_name }} &rarr; {{ tr.to_user.full_name|default:"Center" }}</td>
+              <td><span class="status-pill status-{{ tr.status|lower }}">{{ tr.get_status_display }}</span></td>
+              <td>
+                {% if tr.method == 'DIRECT' and tr.status == 'PENDING_CONFIRMATION' %}
+                  {% if tr.to_user == user %}
+                    <a href="{% url 'transfers:confirm' tr.pk %}" class="btn btn-sm btn-success">Confirm Receipt</a>
+                  {% else %}
+                    <a href="{% url 'transfers:detail' tr.pk %}" class="btn btn-sm btn-outline-primary">View Code &amp; QR</a>
+                  {% endif %}
+                {% else %}
+                  <a href="{% url 'transfers:detail' tr.pk %}" class="btn btn-sm btn-outline-secondary">Details</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No transfers yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

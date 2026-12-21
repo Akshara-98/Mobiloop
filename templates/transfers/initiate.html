@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Pass On Device — MobiLoop{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="ml-card p-4">
+        <h1 class="h4 mb-1">Pass On '{{ loan.device.name }}'</h1>
+        <p class="text-muted small mb-3">Return via our refurbishing center or hand it over directly to an approved borrower.</p>
+
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <fieldset class="mb-3">
+            <legend class="form-label fw-semibold fs-6">Handover Method</legend>
+            <div class="d-flex flex-column gap-2">
+              <label class="ml-card-low p-3 d-flex gap-2 mb-0" style="cursor:pointer;">
+                <input type="radio" name="method" value="DIRECT" class="form-check-input mt-1" checked onchange="toggleRecipient()">
+                <span><strong>Direct Handover</strong><br><span class="small text-muted">Generate a 6-digit code &amp; QR for an approved borrower (expires in 48 hours).</span></span>
+              </label>
+              <label class="ml-card-low p-3 d-flex gap-2 mb-0" style="cursor:pointer;">
+                <input type="radio" name="method" value="CENTER" class="form-check-input mt-1" onchange="toggleRecipient()">
+                <span><strong>Return via Center</strong><br><span class="small text-muted">Technicians will re-inspect before reassigning.</span></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="mb-3" id="recipient-group">
+            <label class="form-label fw-semibold">Receiving Approved Borrower</label>
+            <select name="to_user_id" class="form-select">
+              <option value="">Select approved borrower...</option>
+              {% for b in approved_borrowers %}
+                <option value="{{ b.pk }}">{{ b.full_name }} ({{ b.email }})</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <h2 class="h6 mb-2">Condition Checklist</h2>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="clean" id="c1" checked><label class="form-check-label small" for="c1">Clean</label></div></div>
+            <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="brakes_ok" id="c2" checked><label class="form-check-label small" for="c2">Brakes OK</label></div></div>
+            <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="wheels_ok" id="c3" checked><label class="form-check-label small" for="c3">Wheels OK</label></div></div>
+            <div class="col-6"><div class="form-check"><input class="form-check-input" type="checkbox" name="frame_ok" id="c4" checked><label class="form-check-label small" for="c4">Frame OK</label></div></div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Condition Notes</label>
+            <textarea name="condition_notes" class="form-control" rows="2" placeholder="Note any scratches or wear..."></textarea>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Handover Photos (optional, max 5)</label>
+            {{ photo_form.photos }}
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 btn-lg">Submit Handover</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function toggleRecipient() {
+  const direct = document.querySelector('input[name="method"][value="DIRECT"]').checked;
+  document.getElementById('recipient-group').style.display = direct ? 'block' : 'none';
+}
+</script>
+{% endblock %}

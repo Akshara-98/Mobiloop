@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# Environment
+.env
+.env.local
+*.env
+!.env.example
+
+# Raw datasets (never commit raw datasets)
+datasets/
+
+# Training artifacts / checkpoints (commit only ONNX, labels.json, model_card.md, metrics.json & selected plots)
+ml/checkpoints/
+ml/runs/
+*.pt
+*.pth
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

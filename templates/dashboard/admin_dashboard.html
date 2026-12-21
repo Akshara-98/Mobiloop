@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — MobiLoop{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h2 mb-1">Admin Overview Dashboard</h1>
+      <p class="text-muted small mb-0">Live circulation metrics, waiting times, and AI inspection health.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'dashboard:approvals' %}" class="btn btn-primary btn-sm">
+        Approvals Queue
+        {% if stats.kpis.pending_borrowers or stats.kpis.pending_extensions or stats.kpis.pending_loan_requests %}
+          <span class="badge bg-light text-dark ms-1">
+            {{ stats.kpis.pending_borrowers|add:stats.kpis.pending_extensions|add:stats.kpis.pending_loan_requests }}
+          </span>
+        {% endif %}
+      </a>
+      <a href="{% url 'accounts:admin_create_technician' %}" class="btn btn-outline-primary btn-sm">Create Technician</a>
+      <a href="{% url 'ai_inspection:admin_stats' %}" class="btn btn-outline-primary btn-sm">AI Statistics</a>
+    </div>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="ml-card p-3 h-100">
+        <div class="small text-muted fw-semibold">Devices in Circulation</div>
+        <div class="stat-value mt-1">{{ stats.kpis.in_circulation }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="ml-card p-3 h-100">
+        <div class="small text-muted fw-semibold">Active Loans</div>
+        <div class="stat-value mt-1">{{ stats.kpis.active_loans }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="ml-card p-3 h-100">
+        <div class="small text-muted fw-semibold">Overdue Loans</div>
+        <div class="stat-value mt-1" style="color:var(--ml-error);">{{ stats.kpis.overdue_loans }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="ml-card p-3 h-100">
+        <div class="small text-muted fw-semibold">Avg Waiting Time</div>
+        <div class="stat-value mt-1">{{ stats.kpis.avg_wait_days }}d</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="row g-4 mb-4">
+    <div class="col-12 col-lg-4">
+      <div class="ml-card p-4 h-100">
+        <h2 class="h6 mb-3">Devices by Status</h2>
+        <canvas id="statusChart" height="240"></canvas>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="ml-card p-4 h-100">
+        <h2 class="h6 mb-3">Most-Requested Categories</h2>
+        <canvas id="categoriesChart" height="240"></canvas>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4">
+      <div class="ml-card p-4 h-100">
+        <h2 class="h6 mb-3">Direct Transfers per Month</h2>
+        <canvas id="transfersChart" height="240"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Borrowers Preview -->
+  <div class="ml-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 mb-0">Pending Borrower Verifications</h2>
+      <a href="{% url 'dashboard:approvals' %}" class="small fw-semibold">Open full queue &rarr;</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr><th>Borrower</th><th>City</th><th>ID</th><th>Prescription</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for p in pending_borrowers %}
+            <tr>
+              <td><div class="fw-semibold">{{ p.user.full_name }}</div><div class="small text-muted">{{ p.user.email }}</div></td>
+              <td>{{ p.user.city|default:"—" }}</td>
+              <td>{% if p.id_document %}<span class="status-pill status-approved">Uploaded</span>{% else %}<span class="small text-muted">Missing</span>{% endif %}</td>
+              <td>{% if p.prescription_document %}<span class="status-pill status-approved">Uploaded</span>{% else %}<span class="small text-muted">Missing</span>{% endif %}</td>
+              <td><a href="{% url 'dashboard:approvals' %}" class="btn btn-sm btn-outline-primary">Review</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">All borrower profiles are reviewed.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+fetch("{% url 'dashboard:admin_stats_json' %}")
+  .then(r => r.json())
+  .then(data => {
+    const palette = ['#003471', '#1B6B44', '#895100', '#1D4B8F', '#BA1A1A', '#5C6678', '#C47B1B', '#0E4228'];
+    const statusLabels = Object.keys(data.devices_by_status);
+    const statusValues = Object.values(data.devices_by_status);
+    new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: {
+        labels: statusLabels.length ? statusLabels : ['No Devices'],
+        datasets: [{ data: statusValues.length ? statusValues : [1], backgroundColor: palette }]
+      },
+      options: { plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('categoriesChart'), {
+      type: 'bar',
+      data: {
+        labels: data.top_categories.map(c => c.category),
+        datasets: [{ label: 'Requests', data: data.top_categories.map(c => c.count), backgroundColor: '#1D4B8F' }]
+      },
+      options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+
+    new Chart(document.getElementById('transfersChart'), {
+      type: 'bar',
+      data: {
+        labels: data.transfers_per_month.map(t => t.month),
+        datasets: [{ label: 'Transfers', data: data.transfers_per_month.map(t => t.count), backgroundColor: '#895100' }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  });
+</script>
+{% endblock %}
