@@ -7,14 +7,17 @@ from .base import *  # noqa: F401,F403
 DEBUG = False
 
 DATABASE_URL = config("DATABASE_URL", default="")
-if DATABASE_URL:
-    DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=600,
-            ssl_require=True,
-        )
-    }
+
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL is required in production")
+
+DATABASES = {
+    "default": dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=600,
+        ssl_require=True,
+    )
+}
 
 # Cloudinary for uploaded media in production
 CLOUDINARY_URL = config("CLOUDINARY_URL", default="")
