@@ -25,7 +25,7 @@ def _jpeg_upload(name="p.jpg"):
 
 class AIInspectionTests(TestCase):
     def setUp(self):
-        self.cat = DeviceCategory.objects.create(name="Wheelchairs", slug="wheelchairs")
+        self.cat = DeviceCategory.objects.get_or_create(slug="wheelchairs", defaults={"name": "Wheelchairs"})[0]
         self.donor = User.objects.create_user(email="d@ai.com", full_name="Donor", role=User.Role.DONOR, is_active=True, is_verified=True)
         self.tech = User.objects.create_user(email="t@ai.com", full_name="Tech", role=User.Role.TECHNICIAN, is_active=True, is_verified=True)
         self.admin = User.objects.create_user(email="a@ai.com", full_name="Admin", role=User.Role.ADMIN, is_active=True, is_verified=True)

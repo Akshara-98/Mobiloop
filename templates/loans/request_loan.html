@@ -10,30 +10,12 @@
           {{ device.name }} · {{ device.category.name }} (default {{ device.category.default_loan_days }} days)
         </p>
 
-        {% if device.pricing_type == 'PAID' %}
-        <div class="alert alert-info py-2 small mb-3">
-          <strong>Amount:</strong> {{ device.amount }}
-        </div>
-        {% else %}
         <div class="alert alert-success py-2 small mb-3">
           <strong>Free Donation</strong> — No payment required.
         </div>
-        {% endif %}
 
         <form method="post">
           {% csrf_token %}
-          {% if device.pricing_type == 'PAID' %}
-          <div class="mb-3">
-            <label for="id_payment_option" class="form-label fw-semibold">Payment Option</label>
-            <select name="payment_option" id="id_payment_option" class="form-select">
-              <option value="LOAN">Pay in Loan</option>
-              <option value="FULL">Pay Total Amount at Once ({{ device.amount }})</option>
-            </select>
-          </div>
-          {% else %}
-          <input type="hidden" name="payment_option" value="LOAN">
-          {% endif %}
-
           <div class="mb-3">
             <label class="form-label fw-semibold">Notes (optional)</label>
             <textarea name="notes" class="form-control" rows="3" placeholder="Pickup availability or sizing note..."></textarea>

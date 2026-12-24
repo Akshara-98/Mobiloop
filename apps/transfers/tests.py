@@ -15,7 +15,7 @@ from .services import TransferError, confirm_direct_handover, expire_stale_trans
 
 class TransferServicesTests(TestCase):
     def setUp(self):
-        self.cat = DeviceCategory.objects.create(name="Crutches", slug="crutches", default_loan_days=30, max_extensions=2)
+        self.cat = DeviceCategory.objects.get_or_create(slug="crutches", defaults={"name": "Crutches"})[0]
         self.donor = User.objects.create_user(email="d@tr.com", full_name="Donor", role=User.Role.DONOR, is_active=True, is_verified=True)
         self.a = User.objects.create_user(email="a@tr.com", full_name="Borrower A", role=User.Role.BORROWER, is_active=True, is_verified=True)
         self.b = User.objects.create_user(email="b@tr.com", full_name="Borrower B", role=User.Role.BORROWER, is_active=True, is_verified=True)
