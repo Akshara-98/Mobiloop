@@ -182,10 +182,23 @@ def create_donation(device_form, donor, photo_files: list) -> Device:
         device.status = Device.Status.DONATED
         device.save()
         transition_device_status(device, Device.Status.INSPECTION_PENDING)
+
+    # Image storage is an external service: a failure there must not lose the donation
+    device.failed_uploads = []
+    try:
         generate_device_qr(device)
+    except Exception:
+        logger.exception("Could not store the QR code for device %s", device.pk)
+        device.failed_uploads.append("QR code")
 
     if photo_files:
-        save_device_photos(device, photo_files, uploaded_by=donor, stage=DevicePhoto.Stage.DONATION)
+        try:
+            save_device_photos(device, photo_files, uploaded_by=donor, stage=DevicePhoto.Stage.DONATION)
+        except ValidationError:
+            raise
+        except Exception:
+            logger.exception("Could not store photos for device %s", device.pk)
+            device.failed_uploads.append("photos")
 
     from apps.notifications.services import notify_roles
 

@@ -137,8 +137,13 @@ def donate_device_view(request):
             else:
                 messages.success(
                     request,
-                    f"Thank you for donating '{device.name}'! A QR code has been generated and our technicians have been notified.",
+                    f"Thank you for donating '{device.name}'! Our technicians have been notified.",
                 )
+                if device.failed_uploads:
+                    messages.warning(
+                        request,
+                        f"Your donation was saved, but we couldn't store the {' and '.join(device.failed_uploads)}.",
+                    )
                 return redirect("devices:detail", pk=device.pk)
     else:
         form = DeviceDonationForm(initial={"city": request.user.city})

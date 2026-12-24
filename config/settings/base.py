@@ -68,6 +68,14 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+# Print server errors (with tracebacks) to the console even when DEBUG is off
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR"}},
+}
+
 # Custom User model (email login, no username)
 AUTH_USER_MODEL = "accounts.User"
 
