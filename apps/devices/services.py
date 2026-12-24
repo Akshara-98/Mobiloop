@@ -130,14 +130,18 @@ def generate_device_qr(device: Device) -> None:
     """Generate and attach a QR code pointing to the device detail URL."""
     path = reverse("devices:detail", kwargs={"pk": device.pk})
     url = f"{settings.SITE_URL.rstrip('/')}{path}"
-    qr = qrcode.QRCode(version=1, box_size=8, border=2)
+    device.qr_code.save(f"device_{device.pk}_qr.png", ContentFile(build_qr_png(url)), save=True)
+
+
+def build_qr_png(url: str) -> bytes:
+    """Render a URL as a QR code PNG."""
+    qr = qrcode.QRCode(version=1, box_size=8, border=4)
     qr.add_data(url)
     qr.make(fit=True)
     img = qr.make_image(fill_color="#003471", back_color="#FFFFFF")
     buf = io.BytesIO()
     img.save(buf, format="PNG")
-    buf.seek(0)
-    device.qr_code.save(f"device_{device.pk}_qr.png", ContentFile(buf.getvalue()), save=True)
+    return buf.getvalue()
 
 
 def save_device_photos(device: Device, files: list, uploaded_by, stage: str) -> list[DevicePhoto]:
