@@ -142,7 +142,6 @@ class AdminSignupForm(forms.Form):
         widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "new-password"}),
     )
     confirm_password = forms.CharField(widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "new-password"}))
-    setup_code = forms.CharField(widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "off"}))
 
     def clean_email(self):
         return self.cleaned_data["email"].strip().lower()

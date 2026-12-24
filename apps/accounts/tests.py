@@ -1,4 +1,4 @@
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 
 from .models import BorrowerProfile, User
@@ -39,24 +39,21 @@ class AccountAuthTests(TestCase):
         user = User.objects.get(email="borrower1@example.com")
         self.assertTrue(BorrowerProfile.objects.filter(user=user).exists())
 
-@override_settings(ADMIN_SIGNUP_CODE="test-setup-code-123")
 class AdminSignupTests(TestCase):
     data = {
         "full_name": "Site Admin",
         "email": "admin@example.com",
         "password": "Str0ng-Pass-for-tests",
         "confirm_password": "Str0ng-Pass-for-tests",
-        "setup_code": "test-setup-code-123",
     }
 
-    def test_signup_needs_the_setup_code(self):
-        self.client.post(reverse("accounts:admin_register"), {**self.data, "setup_code": "wrong"})
-        self.assertFalse(User.objects.exists())
-
-    @override_settings(ADMIN_SIGNUP_CODE="")
-    def test_signup_is_off_without_a_code(self):
-        self.client.post(reverse("accounts:admin_register"), {**self.data, "setup_code": ""})
-        self.assertFalse(User.objects.exists())
+    def test_only_the_first_admin_can_sign_up(self):
+        self.client.post(reverse("accounts:admin_register"), self.data)
+        self.client.logout()
+        resp = self.client.post(reverse("accounts:admin_register"), {**self.data, "email": "other@example.com"})
+        self.assertContains(resp, "sign up is closed")
+        self.assertEqual(User.objects.count(), 1)
+        self.assertNotContains(self.client.get(reverse("accounts:login")), reverse("accounts:admin_register"))
 
     def test_cannot_take_over_an_existing_account(self):
         User.objects.create_user(email="admin@example.com", full_name="Donor", role=User.Role.DONOR)

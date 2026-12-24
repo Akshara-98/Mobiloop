@@ -34,9 +34,11 @@
       <p class="text-center small text-muted mb-0">
         New to MobiLoop? <a href="{% url 'accounts:register' %}" class="fw-semibold text-decoration-none">Create an account</a>
       </p>
+      {% if show_admin_signup %}
       <p class="text-center small text-muted mb-0 mt-2">
         <a href="{% url 'accounts:admin_register' %}" class="text-decoration-none">Admin sign up</a>
       </p>
+      {% endif %}
     </div>
   </div>
 </div>

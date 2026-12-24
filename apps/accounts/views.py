@@ -1,11 +1,10 @@
 """Account views for MobiLoop (no external OAuth)."""
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.shortcuts import redirect, render
-from django.utils.crypto import constant_time_compare
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import AdminSignupForm, BorrowerProfileForm, CreateTechnicianForm
@@ -50,20 +49,22 @@ def _needs_password(user) -> bool:
     return user.is_admin_role or user.is_staff or user.has_usable_password()
 
 
+def _admin_exists() -> bool:
+    """True once an admin has a password; from then on nobody else can sign up as admin."""
+    admins = User.objects.filter(Q(role=User.Role.ADMIN) | Q(is_superuser=True), is_active=True)
+    return any(admin.has_usable_password() for admin in admins)
+
+
 def admin_register_view(request):
-    """Create an admin account. Needs the ADMIN_SIGNUP_CODE set by the site owner."""
-    setup_code = settings.ADMIN_SIGNUP_CODE
-    enabled = len(setup_code) >= 12
+    """Create the site's single admin account. Closes as soon as it exists."""
+    closed = _admin_exists()
     form = AdminSignupForm(request.POST or None)
-    if request.method == "POST" and enabled and form.is_valid():
-        if not constant_time_compare(form.cleaned_data["setup_code"], setup_code):
-            form.add_error("setup_code", "That setup code is not correct.")
-        else:
-            user = form.save()
-            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-            messages.success(request, f"Admin account ready. Welcome, {user.full_name}!")
-            return redirect("dashboard:admin_dashboard")
-    return render(request, "accounts/admin_register.html", {"form": form, "enabled": enabled})
+    if request.method == "POST" and not closed and form.is_valid():
+        user = form.save()
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        messages.success(request, f"Admin account ready. Welcome, {user.full_name}!")
+        return redirect("dashboard:admin_dashboard")
+    return render(request, "accounts/admin_register.html", {"form": form, "closed": closed})
 
 
 def login_view(request):
@@ -84,7 +85,7 @@ def login_view(request):
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
                 return redirect(next_url)
             return redirect(get_role_dashboard_url(user))
-    return render(request, "accounts/login.html", {"next": next_url})
+    return render(request, "accounts/login.html", {"next": next_url, "show_admin_signup": not _admin_exists()})
 
 
 def logout_view(request):
