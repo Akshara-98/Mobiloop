@@ -7,7 +7,9 @@
       <h1 class="h2 mb-1">AI Damage Inspection Statistics</h1>
       <p class="text-muted small mb-0">Advisory suggestions vs. volunteer technician decisions.</p>
     </div>
-    <span class="status-pill status-pending">Run <code>python manage.py export_ai_feedback</code> to export CSV</span>
+    <a href="{% url 'ai_inspection:export_csv' %}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-download me-1"></i> Export reviewed results (CSV)
+    </a>
   </div>
 
   {% if stats.failed_predictions %}
