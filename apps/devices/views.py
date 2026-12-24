@@ -1,4 +1,6 @@
 """Views for device catalog, matching, donation, detail, QR, inspection, and feedback."""
+import logging
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -12,7 +14,15 @@ from apps.ai_inspection.models import AIDamageReport
 from .filters import DeviceFilter
 from .forms import DeviceDonationForm, DevicePhotoUploadForm, FeedbackForm, InspectionForm
 from .models import Device, DevicePhoto, Feedback
-from .services import InvalidTransitionError, create_donation, record_inspection, save_device_photos
+from .services import (
+    InvalidTransitionError,
+    create_donation,
+    generate_device_qr,
+    record_inspection,
+    save_device_photos,
+)
+
+logger = logging.getLogger(__name__)
 
 
 def _compute_best_match_ids(queryset, user) -> set[int]:
@@ -87,6 +97,12 @@ def device_detail_view(request, pk: int):
         Device.objects.select_related("category", "donor").prefetch_related("photos__ai_report", "inspections__technician", "feedbacks__user"),
         pk=pk,
     )
+    # Fill in the QR label for devices donated while image storage was failing
+    if not device.qr_code:
+        try:
+            generate_device_qr(device)
+        except Exception:
+            logger.exception("Could not store the QR code for device %s", device.pk)
     can_see_ai = request.user.is_authenticated and (
         request.user.role in ("TECHNICIAN", "ADMIN") or request.user.is_superuser
     )
@@ -180,6 +196,9 @@ def upload_device_photos_view(request, pk: int):
             messages.success(request, "Photos uploaded (EXIF metadata stripped) and queued for AI check.")
         except ValidationError as exc:
             messages.error(request, "; ".join(exc.messages))
+        except Exception:
+            logger.exception("Could not store photos for device %s", device.pk)
+            messages.error(request, "We couldn't store your photos. Please try again later.")
     else:
         messages.error(request, "Please select 1–5 valid image files.")
     return redirect("devices:detail", pk=pk)
