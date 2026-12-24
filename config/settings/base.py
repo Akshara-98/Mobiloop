@@ -89,6 +89,9 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 
+# Secret the site owner sets to allow creating admin accounts (12+ characters; empty disables it)
+ADMIN_SIGNUP_CODE = config("ADMIN_SIGNUP_CODE", default="")
+
 # Password validators (used only for superuser /admin/ login)
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import BorrowerProfile, User
@@ -38,3 +38,36 @@ class AccountAuthTests(TestCase):
         self.assertRedirects(resp, reverse("loans:my_loans"))
         user = User.objects.get(email="borrower1@example.com")
         self.assertTrue(BorrowerProfile.objects.filter(user=user).exists())
+
+@override_settings(ADMIN_SIGNUP_CODE="test-setup-code-123")
+class AdminSignupTests(TestCase):
+    data = {
+        "full_name": "Site Admin",
+        "email": "admin@example.com",
+        "password": "Str0ng-Pass-for-tests",
+        "confirm_password": "Str0ng-Pass-for-tests",
+        "setup_code": "test-setup-code-123",
+    }
+
+    def test_signup_needs_the_setup_code(self):
+        self.client.post(reverse("accounts:admin_register"), {**self.data, "setup_code": "wrong"})
+        self.assertFalse(User.objects.exists())
+
+    @override_settings(ADMIN_SIGNUP_CODE="")
+    def test_signup_is_off_without_a_code(self):
+        self.client.post(reverse("accounts:admin_register"), {**self.data, "setup_code": ""})
+        self.assertFalse(User.objects.exists())
+
+    def test_cannot_take_over_an_existing_account(self):
+        User.objects.create_user(email="admin@example.com", full_name="Donor", role=User.Role.DONOR)
+        self.client.post(reverse("accounts:admin_register"), self.data)
+        self.assertEqual(User.objects.get().role, User.Role.DONOR)
+
+    def test_admin_signs_in_only_with_password(self):
+        self.client.post(reverse("accounts:admin_register"), self.data)
+        self.assertEqual(User.objects.get().role, User.Role.ADMIN)
+        self.client.logout()
+        self.client.post(reverse("accounts:login"), {"email": "admin@example.com"})
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.client.post(reverse("accounts:login"), {"email": "admin@example.com", "password": self.data["password"]})
+        self.assertIn("_auth_user_id", self.client.session)

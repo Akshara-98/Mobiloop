@@ -1,12 +1,14 @@
 """Account views for MobiLoop (no external OAuth)."""
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.shortcuts import redirect, render
+from django.utils.crypto import constant_time_compare
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .forms import BorrowerProfileForm, CreateTechnicianForm
+from .forms import AdminSignupForm, BorrowerProfileForm, CreateTechnicianForm
 from .models import BorrowerProfile, User
 from .permissions import role_required
 from .services import create_technician_account, get_role_dashboard_url, normalize_email
@@ -43,15 +45,39 @@ def register_view(request):
     return render(request, "accounts/register.html")
 
 
+def _needs_password(user) -> bool:
+    """Admin accounts, and any account that has a password, can't sign in with just an email."""
+    return user.is_admin_role or user.is_staff or user.has_usable_password()
+
+
+def admin_register_view(request):
+    """Create an admin account. Needs the ADMIN_SIGNUP_CODE set by the site owner."""
+    setup_code = settings.ADMIN_SIGNUP_CODE
+    enabled = len(setup_code) >= 12
+    form = AdminSignupForm(request.POST or None)
+    if request.method == "POST" and enabled and form.is_valid():
+        if not constant_time_compare(form.cleaned_data["setup_code"], setup_code):
+            form.add_error("setup_code", "That setup code is not correct.")
+        else:
+            user = form.save()
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            messages.success(request, f"Admin account ready. Welcome, {user.full_name}!")
+            return redirect("dashboard:admin_dashboard")
+    return render(request, "accounts/admin_register.html", {"form": form, "enabled": enabled})
+
+
 def login_view(request):
     if request.user.is_authenticated:
         return redirect(get_role_dashboard_url(request.user))
     next_url = request.GET.get("next", "") or request.POST.get("next", "")
     if request.method == "POST":
         email = normalize_email(request.POST.get("email", ""))
+        password = request.POST.get("password", "")
         user = User.objects.filter(email=email, is_active=True).first()
         if not user:
             messages.error(request, "No active account found with that email.")
+        elif _needs_password(user) and not user.check_password(password):
+            messages.error(request, "This account needs its password. Enter the correct password to sign in.")
         else:
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             messages.success(request, f"Signed in as {user.full_name}.")
