@@ -4,11 +4,13 @@ from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from apps.accounts.permissions import admin_required, technician_required
 from apps.devices.models import Device
 
 from .models import AIDamageReport
+from .services import analyze_device_photo
 
 
 @technician_required
@@ -76,6 +78,17 @@ def admin_ai_stats_view(request):
         "ai_inspection/admin_stats.html",
         {"stats": stats, "recent_reports": recent_reports},
     )
+
+
+@admin_required
+@require_POST
+def retry_failed_reports_view(request):
+    """Run the AI check again for photos whose earlier check failed."""
+    failed = AIDamageReport.objects.filter(status=AIDamageReport.Status.FAILED)
+    reports = [analyze_device_photo(photo_id) for photo_id in failed.values_list("device_photo_id", flat=True)[:20]]
+    done = sum(report.status == AIDamageReport.Status.DONE for report in reports)
+    messages.info(request, f"Re-checked {len(reports)} photo(s): {done} got a prediction.")
+    return redirect("ai_inspection:admin_stats")
 
 
 @admin_required
