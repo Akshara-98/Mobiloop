@@ -22,6 +22,11 @@
           <label for="id_email" class="form-label fw-semibold">Email address</label>
           <input type="email" name="email" id="id_email" class="form-control form-control-lg" placeholder="you@example.com" required autofocus>
         </div>
+        <div class="mb-3">
+          <label for="id_password" class="form-label fw-semibold">Password</label>
+          <input type="password" name="password" id="id_password" class="form-control form-control-lg" autocomplete="current-password">
+          <div class="form-text">Only needed for admin accounts.</div>
+        </div>
         <button type="submit" class="btn btn-primary btn-lg w-100">Sign In</button>
       </form>
 
@@ -29,6 +34,11 @@
       <p class="text-center small text-muted mb-0">
         New to MobiLoop? <a href="{% url 'accounts:register' %}" class="fw-semibold text-decoration-none">Create an account</a>
       </p>
+      {% if show_admin_signup %}
+      <p class="text-center small text-muted mb-0 mt-2">
+        <a href="{% url 'accounts:admin_register' %}" class="text-decoration-none">Admin sign up</a>
+      </p>
+      {% endif %}
     </div>
   </div>
 </div>

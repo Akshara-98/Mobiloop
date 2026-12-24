@@ -2,6 +2,7 @@
 import re
 
 from django import forms
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
 from .models import BorrowerProfile, User
@@ -131,6 +132,45 @@ class CreateTechnicianForm(forms.Form):
 
     def clean_phone(self):
         return validate_phone_number(self.cleaned_data["phone"])
+
+
+class AdminSignupForm(forms.Form):
+    full_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "name"}))
+    email = forms.EmailField(widget=forms.EmailInput(attrs={"class": "form-control", "autocomplete": "email"}))
+    password = forms.CharField(
+        help_text="At least 8 characters, not a common password.",
+        widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "new-password"}),
+    )
+    confirm_password = forms.CharField(widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "new-password"}))
+
+    def clean_email(self):
+        return self.cleaned_data["email"].strip().lower()
+
+    def clean(self):
+        data = super().clean()
+        email, password = data.get("email"), data.get("password")
+        existing = User.objects.filter(email=email).first() if email else None
+        # An admin that never had a password may set one; other accounts can't be taken over
+        if existing and (existing.role != User.Role.ADMIN or existing.has_usable_password()):
+            self.add_error("email", "An account with this email already exists.")
+        if password:
+            if password != data.get("confirm_password"):
+                self.add_error("confirm_password", "The passwords don't match.")
+            try:
+                validate_password(password, User(email=email or "", full_name=data.get("full_name", "")))
+            except ValidationError as exc:
+                self.add_error("password", exc)
+        return data
+
+    def save(self) -> User:
+        data = self.cleaned_data
+        user = User.objects.filter(email=data["email"]).first() or User(email=data["email"])
+        user.full_name = data["full_name"]
+        user.role = User.Role.ADMIN
+        user.is_active = user.is_verified = True
+        user.set_password(data["password"])
+        user.save()
+        return user
 
 
 class BorrowerProfileForm(forms.ModelForm):

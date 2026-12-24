@@ -38,3 +38,33 @@ class AccountAuthTests(TestCase):
         self.assertRedirects(resp, reverse("loans:my_loans"))
         user = User.objects.get(email="borrower1@example.com")
         self.assertTrue(BorrowerProfile.objects.filter(user=user).exists())
+
+class AdminSignupTests(TestCase):
+    data = {
+        "full_name": "Site Admin",
+        "email": "admin@example.com",
+        "password": "Str0ng-Pass-for-tests",
+        "confirm_password": "Str0ng-Pass-for-tests",
+    }
+
+    def test_only_the_first_admin_can_sign_up(self):
+        self.client.post(reverse("accounts:admin_register"), self.data)
+        self.client.logout()
+        resp = self.client.post(reverse("accounts:admin_register"), {**self.data, "email": "other@example.com"})
+        self.assertContains(resp, "sign up is closed")
+        self.assertEqual(User.objects.count(), 1)
+        self.assertNotContains(self.client.get(reverse("accounts:login")), reverse("accounts:admin_register"))
+
+    def test_cannot_take_over_an_existing_account(self):
+        User.objects.create_user(email="admin@example.com", full_name="Donor", role=User.Role.DONOR)
+        self.client.post(reverse("accounts:admin_register"), self.data)
+        self.assertEqual(User.objects.get().role, User.Role.DONOR)
+
+    def test_admin_signs_in_only_with_password(self):
+        self.client.post(reverse("accounts:admin_register"), self.data)
+        self.assertEqual(User.objects.get().role, User.Role.ADMIN)
+        self.client.logout()
+        self.client.post(reverse("accounts:login"), {"email": "admin@example.com"})
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.client.post(reverse("accounts:login"), {"email": "admin@example.com", "password": self.data["password"]})
+        self.assertIn("_auth_user_id", self.client.session)

@@ -3,10 +3,11 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .forms import BorrowerProfileForm, CreateTechnicianForm
+from .forms import AdminSignupForm, BorrowerProfileForm, CreateTechnicianForm
 from .models import BorrowerProfile, User
 from .permissions import role_required
 from .services import create_technician_account, get_role_dashboard_url, normalize_email
@@ -43,22 +44,48 @@ def register_view(request):
     return render(request, "accounts/register.html")
 
 
+def _needs_password(user) -> bool:
+    """Admin accounts, and any account that has a password, can't sign in with just an email."""
+    return user.is_admin_role or user.is_staff or user.has_usable_password()
+
+
+def _admin_exists() -> bool:
+    """True once an admin has a password; from then on nobody else can sign up as admin."""
+    admins = User.objects.filter(Q(role=User.Role.ADMIN) | Q(is_superuser=True), is_active=True)
+    return any(admin.has_usable_password() for admin in admins)
+
+
+def admin_register_view(request):
+    """Create the site's single admin account. Closes as soon as it exists."""
+    closed = _admin_exists()
+    form = AdminSignupForm(request.POST or None)
+    if request.method == "POST" and not closed and form.is_valid():
+        user = form.save()
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        messages.success(request, f"Admin account ready. Welcome, {user.full_name}!")
+        return redirect("dashboard:admin_dashboard")
+    return render(request, "accounts/admin_register.html", {"form": form, "closed": closed})
+
+
 def login_view(request):
     if request.user.is_authenticated:
         return redirect(get_role_dashboard_url(request.user))
     next_url = request.GET.get("next", "") or request.POST.get("next", "")
     if request.method == "POST":
         email = normalize_email(request.POST.get("email", ""))
+        password = request.POST.get("password", "")
         user = User.objects.filter(email=email, is_active=True).first()
         if not user:
             messages.error(request, "No active account found with that email.")
+        elif _needs_password(user) and not user.check_password(password):
+            messages.error(request, "This account needs its password. Enter the correct password to sign in.")
         else:
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             messages.success(request, f"Signed in as {user.full_name}.")
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
                 return redirect(next_url)
             return redirect(get_role_dashboard_url(user))
-    return render(request, "accounts/login.html", {"next": next_url})
+    return render(request, "accounts/login.html", {"next": next_url, "show_admin_signup": not _admin_exists()})
 
 
 def logout_view(request):
