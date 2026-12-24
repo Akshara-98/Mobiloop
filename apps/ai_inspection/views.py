@@ -1,7 +1,7 @@
 """Views for technician AI review, needs-attention queue, and admin AI statistics."""
 from django.contrib import messages
 from django.db.models import Count, Q
-from django.http import HttpResponse, JsonResponse
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -9,7 +9,6 @@ from django.views.decorators.http import require_POST
 from apps.accounts.permissions import admin_required, technician_required
 from apps.devices.models import Device
 
-from .management.commands.export_ai_feedback import write_feedback_csv
 from .models import AIDamageReport
 from .services import analyze_device_photo
 
@@ -90,15 +89,6 @@ def retry_failed_reports_view(request):
     done = sum(report.status == AIDamageReport.Status.DONE for report in reports)
     messages.info(request, f"Re-checked {len(reports)} photo(s): {done} got a prediction.")
     return redirect("ai_inspection:admin_stats")
-
-
-@admin_required
-def export_ai_feedback_view(request):
-    """Download the technician-reviewed AI reports as a CSV file."""
-    response = HttpResponse(content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"] = 'attachment; filename="ai_feedback_export.csv"'
-    write_feedback_csv(response)
-    return response
 
 
 @admin_required
