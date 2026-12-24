@@ -9,4 +9,5 @@ urlpatterns = [
     path("needs-attention/", views.needs_attention_view, name="needs_attention"),
     path("stats/", views.admin_ai_stats_view, name="admin_stats"),
     path("stats/json/", views.admin_ai_stats_json_view, name="admin_stats_json"),
+    path("stats/retry/", views.retry_failed_reports_view, name="retry_failed"),
 ]

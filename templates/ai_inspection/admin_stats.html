@@ -10,6 +10,16 @@
     <span class="status-pill status-pending">Run <code>python manage.py export_ai_feedback</code> to export CSV</span>
   </div>
 
+  {% if stats.failed_predictions %}
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>{{ stats.failed_predictions }} photo check(s) failed.</span>
+      <form method="post" action="{% url 'ai_inspection:retry_failed' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-primary">Retry failed checks</button>
+      </form>
+    </div>
+  {% endif %}
+
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
       <div class="ml-card p-3"><div class="small text-muted fw-semibold">Total Predictions</div><div class="stat-value mt-1">{{ stats.total_predictions }}</div></div>
