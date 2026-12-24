@@ -184,7 +184,8 @@ TRANSFER_EXPIRY_HOURS = 48
 WAITLIST_CONFIRM_HOURS = 48
 
 # Site base URL (used for QR code URLs and emails)
-SITE_URL = config("SITE_URL", default="http://localhost:8000")
+_PUBLIC_DOMAIN = config("RAILWAY_PUBLIC_DOMAIN", default="")
+SITE_URL = config("SITE_URL", default=f"https://{_PUBLIC_DOMAIN}" if _PUBLIC_DOMAIN else "http://localhost:8000")
 
 # Private docs folder (kept outside public static/media serving in prod)
 PRIVATE_DOCS_ROOT = BASE_DIR / "private_media"

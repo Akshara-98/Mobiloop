@@ -6,7 +6,9 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db.models import Case, IntegerField, Value, When
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from apps.accounts.permissions import donor_required, technician_required
 from apps.ai_inspection.models import AIDamageReport
@@ -16,6 +18,7 @@ from .forms import DeviceDonationForm, DevicePhotoUploadForm, FeedbackForm, Insp
 from .models import Device, DevicePhoto, Feedback
 from .services import (
     InvalidTransitionError,
+    build_qr_png,
     create_donation,
     generate_device_qr,
     record_inspection,
@@ -97,12 +100,6 @@ def device_detail_view(request, pk: int):
         Device.objects.select_related("category", "donor").prefetch_related("photos__ai_report", "inspections__technician", "feedbacks__user"),
         pk=pk,
     )
-    # Fill in the QR label for devices donated while image storage was failing
-    if not device.qr_code:
-        try:
-            generate_device_qr(device)
-        except Exception:
-            logger.exception("Could not store the QR code for device %s", device.pk)
     can_see_ai = request.user.is_authenticated and (
         request.user.role in ("TECHNICIAN", "ADMIN") or request.user.is_superuser
     )
@@ -139,6 +136,13 @@ def device_detail_view(request, pk: int):
             ),
         },
     )
+
+
+def device_qr_view(request, pk: int):
+    """QR label for a device, pointing at the address the site is being visited on."""
+    get_object_or_404(Device, pk=pk)
+    url = request.build_absolute_uri(reverse("devices:detail", kwargs={"pk": pk}))
+    return HttpResponse(build_qr_png(url), content_type="image/png")
 
 
 @donor_required

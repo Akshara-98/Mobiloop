@@ -174,15 +174,11 @@
 
       <div class="ml-card p-4 text-center">
         <h2 class="h6 mb-2">Device QR Label</h2>
-        {% if device.qr_code %}
-          <img src="{{ device.qr_code.url }}" alt="QR code for {{ device.name }}" class="img-fluid mb-2" style="max-width:190px;">
-          <div class="small text-muted mb-2">Scan to inspect or view lifecycle history</div>
-          <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">
-            <i class="bi bi-printer me-1"></i> Print Label
-          </button>
-        {% else %}
-          <p class="small text-muted mb-0">QR code not generated yet.</p>
-        {% endif %}
+        <img src="{% url 'devices:qr' device.pk %}" alt="QR code for {{ device.name }}" class="img-fluid mb-2" style="max-width:190px;">
+        <div class="small text-muted mb-2">Scan to inspect or view lifecycle history</div>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-printer me-1"></i> Print Label
+        </button>
       </div>
     </div>
   </div>
