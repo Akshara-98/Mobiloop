@@ -55,7 +55,7 @@
               <tr><th class="text-muted">Weight Capacity</th><td class="tabular-nums">{% if device.weight_capacity_kg %}{{ device.weight_capacity_kg }} kg{% else %}—{% endif %}</td></tr>
               <tr><th class="text-muted">Height Range</th><td class="tabular-nums">{% if device.height_min_cm or device.height_max_cm %}{{ device.height_min_cm|default:"?" }} – {{ device.height_max_cm|default:"?" }} cm{% else %}—{% endif %}</td></tr>
               <tr><th class="text-muted">Default Loan Period</th><td class="tabular-nums">{{ device.category.default_loan_days }} days (max {{ device.category.max_extensions }} extensions)</td></tr>
-              <tr><th class="text-muted">Pricing</th><td>{% if device.pricing_type == 'PAID' %}Paid ({{ device.amount }}){% else %}<span class="badge bg-success-subtle text-success">Free</span>{% endif %}</td></tr>
+              <tr><th class="text-muted">Pricing</th><td><span class="badge bg-success-subtle text-success">Free</span></td></tr>
             </tbody>
           </table>
         </div>

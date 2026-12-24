@@ -34,7 +34,7 @@ def make_test_image(size=(300, 300), fmt="JPEG", with_exif=False):
 
 class DeviceServicesTests(TestCase):
     def setUp(self):
-        self.cat = DeviceCategory.objects.create(name="Wheelchairs", slug="wheelchairs", default_loan_days=30, max_extensions=2)
+        self.cat = DeviceCategory.objects.get_or_create(slug="wheelchairs", defaults={"name": "Wheelchairs"})[0]
         self.donor = User.objects.create_user(email="d@example.com", full_name="Donor", role=User.Role.DONOR, is_active=True, is_verified=True)
         self.tech = User.objects.create_user(email="t@example.com", full_name="Tech", role=User.Role.TECHNICIAN, is_active=True, is_verified=True)
         self.device = Device.objects.create(category=self.cat, donor=self.donor, name="Chair A", status=Device.Status.DONATED)

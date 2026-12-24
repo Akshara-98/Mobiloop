@@ -22,7 +22,7 @@ from .services import (
 
 class LoanAndWaitlistTests(TestCase):
     def setUp(self):
-        self.cat = DeviceCategory.objects.create(name="Walkers", slug="walkers", default_loan_days=30, max_extensions=2)
+        self.cat = DeviceCategory.objects.get_or_create(slug="walkers", defaults={"name": "Walkers"})[0]
         self.donor = User.objects.create_user(email="donor@t.com", full_name="Donor", role=User.Role.DONOR, is_active=True, is_verified=True)
         self.b1 = User.objects.create_user(email="b1@t.com", full_name="Borrower 1", role=User.Role.BORROWER, is_active=True, is_verified=True)
         BorrowerProfile.objects.create(user=self.b1, approval_status=BorrowerProfile.ApprovalStatus.APPROVED)

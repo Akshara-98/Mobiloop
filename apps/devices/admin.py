@@ -14,6 +14,7 @@ class DeviceAdmin(admin.ModelAdmin):
     list_display = ["name", "category", "status", "condition", "city", "times_transferred", "needs_attention"]
     list_filter = ["status", "category", "condition", "needs_attention"]
     search_fields = ["name", "city", "donor__email"]
+    exclude = ["pricing_type", "amount"]  # every donated device is free
 
 
 @admin.register(DevicePhoto)

@@ -34,9 +34,8 @@ def request_loan_view(request, device_id: int):
     device = get_object_or_404(Device.objects.select_related("category"), pk=device_id)
     if request.method == "POST":
         notes = request.POST.get("notes", "")
-        payment_option = request.POST.get("payment_option", "LOAN")
         try:
-            submit_loan_request(request.user, device=device, notes=notes, payment_option=payment_option)
+            submit_loan_request(request.user, device=device, notes=notes)
         except LoanError as exc:
             messages.error(request, str(exc))
             return redirect("devices:detail", pk=device.pk)
